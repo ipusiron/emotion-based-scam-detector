@@ -448,18 +448,21 @@
   function loadSample(key) {
     if (!Object.prototype.hasOwnProperty.call(SAMPLES, key)) return;
     byId('inputText').value = SAMPLES[key].text;
-    loadedSample = key;
-    lastAnalysis = null;
-    byId('result').hidden = true;
+    invalidate(key);
   }
 
   /** 入力欄と結果を消す。 */
   function clearInput() {
     byId('inputText').value = '';
-    loadedSample = null;
+    invalidate(null);
+  }
+
+  function invalidate(sample) {
+    loadedSample = sample;
     lastAnalysis = null;
     byId('result').hidden = true;
-    byId('presetSelect').value = '';
+    byId('highlightedText').replaceChildren();
+    byId('presetSelect').value = sample || '';
   }
 
   /** 対処法のアコーディオンを開閉する。 */
@@ -477,6 +480,7 @@
     loadDictionary();
 
     byId('analyzeBtn').addEventListener('click', analyze);
+    byId('inputText').addEventListener('input', function () { invalidate(null); });
     byId('clearBtn').addEventListener('click', clearInput);
 
     byId('langToggle').addEventListener('click', function () {

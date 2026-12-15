@@ -3,6 +3,18 @@ import assert from 'node:assert/strict';
 import { read } from './load.js';
 
 const html = read('index.html');
+
+test('編集・消去・サンプル変更で解析結果と以前の本文を取り消す', () => {
+  const src = read('script.js');
+  const scope = src.slice(src.indexOf('function loadSample('), src.indexOf('function toggleTips('));
+  assert.match(src, /byId\('inputText'\)\.addEventListener\('input', function \(\) \{ invalidate\(null\)/);
+  assert.match(scope, /invalidate\(key\)/);
+  assert.match(scope, /invalidate\(null\)/);
+  assert.match(scope, /lastAnalysis = null/);
+  assert.match(scope, /byId\('result'\)\.hidden = true/);
+  assert.match(scope, /byId\('highlightedText'\)\.replaceChildren\(\)/);
+  assert.match(scope, /byId\('presetSelect'\)\.value = sample \|\| ''/);
+});
 const csp = (html.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/) || [])[1];
 
 test('CSPのmetaがあり、metaでは効かない指示を書いていない', () => {
